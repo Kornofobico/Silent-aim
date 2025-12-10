@@ -1,0 +1,184 @@
+local SZ = 100
+local HP = "Head"
+local HE = true
+local PL = game:GetService("Players")
+local RS = game:GetService("RunService")
+local UI = game:GetService("UserInputService")
+local LP = PL.LocalPlayer
+local FC = Drawing.new("Circle")
+local VS = workspace.CurrentCamera.ViewportSize
+FC.Position = Vector2.new(VS.X / 2, VS.Y / 2)
+FC.Visible = true
+FC.Color = Color3.fromRGB(255, 255, 255)
+FC.Radius = SZ
+FC.Transparency = 1
+FC.Filled = false
+FC.NumSides = 64
+RS.PreRender:Connect(function()
+    local vp = workspace.CurrentCamera.ViewportSize
+    FC.Position = Vector2.new(vp.X / 2, vp.Y / 2)
+end)
+local CH = nil
+local RT = 0
+local function CT(CR)
+    if not HE then return nil end
+    local HL = Instance.new("Highlight")
+    HL.Parent = CR
+    HL.Adornee = CR
+    HL.FillTransparency = 0.5
+    HL.OutlineTransparency = 0
+    HL.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+    return HL
+end
+local function UC(HL, TI)
+    if not HL or not HL.Parent then return end
+    local r = math.sin(TI * 2) * 0.5 + 0.5
+    local g = math.sin(TI * 2 + 2) * 0.5 + 0.5
+    local b = math.sin(TI * 2 + 4) * 0.5 + 0.5
+    HL.OutlineColor = Color3.new(r, g, b)
+    HL.FillColor = Color3.new(r * 0.5, g * 0.5, b * 0.5)
+end
+local function RH()
+    if CH then
+        CH:Destroy()
+        CH = nil
+    end
+end
+local function IV(TP)
+    local CM = workspace.CurrentCamera
+    local CR = LP.Character
+    if not CR then return false end
+    local OR = CM.CFrame.Position
+    local DI = (TP.Position - OR).Unit * (TP.Position - OR).Magnitude
+    local RP = RaycastParams.new()
+    RP.FilterType = Enum.RaycastFilterType.Blacklist
+    RP.FilterDescendantsInstances = {CR, TP.Parent}
+    RP.IgnoreWater = true
+    local RR = workspace:Raycast(OR, DI, RP)
+    if not RR then return true end
+    if RR.Instance:IsDescendantOf(TP.Parent) then return true end
+    return false
+end
+local function CF(CR)
+    local at = CR:GetAttributes()
+    local H = at.Hostile
+    local T = at.Tased
+    if H == true or T == true then return true end
+    if tonumber(H) and tonumber(H) ~= 0 then return true end
+    if tonumber(T) and tonumber(T) ~= 0 then return true end
+    if tostring(H) == "true" or tostring(T) == "true" then return true end
+    if CR:FindFirstChildOfClass("ForceField") then return true end
+    if CR:FindFirstChild("Tased") or CR:FindFirstChild("Hostile") then return true end
+    return false
+end
+local function GC(PA, FV)
+    FV = FV or math.huge
+    local CP = nil
+    local CC = nil
+    local CD = FV
+    local CE = Vector2.new(VS.X / 2, VS.Y / 2)
+    for _, PLR in PL:GetPlayers() do
+        if PLR == LP then continue end
+        if PLR.Team == LP.Team then continue end
+        local CR = PLR.Character
+        if not CR then continue end
+        local PA = CR:FindFirstChild(PA)
+        if not PA then continue end
+        local IS = false
+        if PLR.Team and tostring(PLR.Team) == "Criminals" then IS = true end
+        if CF(CR) then IS = true end
+        if IS then
+            local SP = workspace.CurrentCamera:WorldToViewportPoint(PA.Position)
+            if SP.Z <= 0 then continue end
+            if not IV(PA) then continue end
+            local SC = CE
+            local SD = (Vector2.new(SP.X, SP.Y) - SC).Magnitude
+            if SD < CD then
+                CP = PLR
+                CC = PA.Position
+                CD = SD
+            end
+        end
+    end
+    return CP, CC
+end
+RS.RenderStepped:Connect(function(DT)
+    RT = RT + DT
+    local TP, TS = GC(HP, SZ)
+    if TP and TP.Character then
+        if not CH or not CH.Parent or CH.Adornee ~= TP.Character then
+            RH()
+            CH = CT(TP.Character)
+        end
+        if CH then
+            UC(CH, RT)
+        end
+    else
+        RH()
+    end
+end)
+local LN = function(FU)
+    return function(...)
+        return FU(...)
+    end
+end
+local ca = filtergc("function", {Name = "castRay"}, true)
+local ol
+ol = hookfunction(ca, LN(function(...)
+    local CP, CC = GC(HP, SZ)
+    if CP and CC then
+        return CP.Character[HP], CC
+    end
+    return ol(...)
+end))
+
+-- Script feito por Kipressao11
+-- Coloque este script em StarterGui (como LocalScript)
+
+-- Cria o ScreenGui
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "Kipressao11_Notification"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = game.Players.LocalPlayer:WaitForChild("PlayerGui")
+
+-- Cria o quadro (fundo da notificação)
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 300, 0, 50)
+frame.Position = UDim2.new(0, 10, 1, -60) -- canto inferior esquerdo
+frame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+frame.BackgroundTransparency = 0.2
+frame.BorderSizePixel = 0
+frame.Parent = screenGui
+
+-- Cria o texto
+local textLabel = Instance.new("TextLabel")
+textLabel.Size = UDim2.new(1, -10, 1, 0)
+textLabel.Position = UDim2.new(0, 5, 0, 0)
+textLabel.BackgroundTransparency = 1
+textLabel.Text = "Script feito por Kipressao11"
+textLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+textLabel.TextScaled = true
+textLabel.Font = Enum.Font.SourceSansBold
+textLabel.TextXAlignment = Enum.TextXAlignment.Left
+textLabel.Parent = frame
+
+-- Efeito de aparecer e desaparecer
+frame.BackgroundTransparency = 1
+textLabel.TextTransparency = 1
+
+for i = 1, 10 do
+	frame.BackgroundTransparency = 1 - i * 0.08
+	textLabel.TextTransparency = 1 - i * 0.1
+	task.wait(0.05)
+end
+
+wait(5) -- tempo que fica visível
+
+for i = 1, 10 do
+	frame.BackgroundTransparency = i * 0.1
+	textLabel.TextTransparency = i * 0.1
+	task.wait(0.05)
+end
+
+screenGui:Destroy()
+
