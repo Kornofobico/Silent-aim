@@ -1,4 +1,4 @@
-local SZ = 100
+local SZ = 500
 local HP = "Head"
 local HE = true
 local PL = game:GetService("Players")
@@ -181,4 +181,5 @@ for i = 1, 10 do
 end
 
 screenGui:Destroy()
+
 
